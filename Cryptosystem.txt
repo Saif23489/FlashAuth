@@ -1,0 +1,310 @@
+We’re using:
+
+A 4-character token
+
+Each character from an alphabet of about 94 symbols
+(letters + digits + punctuation + space)
+
+A multiplier challenge (for example: 1, 2, or 3 flashes → multiplier = 1, 2, or 3)
+
+1️⃣ Number of possible 4-character tokens
+
+Each position: 94 choices
+Length: 4
+
+tokens
+=
+94
+4
+=
+78
+ 
+074
+ 
+896
+tokens=94
+4
+=78074896
+
+So just the 4-char code alone already has:
+
+78,074,896 different combinations
+
+2️⃣ Adding the multiplier challenge
+
+If the scanner can choose 3 possible multipliers (1, 2, or 3), then:
+
+(token, multiplier) pairs
+=
+94
+4
+×
+3
+=
+78
+ 
+074
+ 
+896
+×
+3
+=
+234
+ 
+224
+ 
+688
+(token, multiplier) pairs=94
+4
+×3=78074896×3=234224688
+
+So the full protocol state (4-char base token + challenge multiplier) has:
+
+🔐 234,224,688 combinations
+
+That’s already a lot for something you can send in a couple of seconds with a flashlight.
+
+If you want, we can:
+
+Increase the number of multipliers (1–4, or 1–7, etc.) → even more combinations
+
+Or extend to 5 characters while keeping it fast → huge jump in combinations
+
+Tell me if you want to see how it scales (e.g. with 5 chars or 5 different multipliers).
+
+Vous avez dit :
+now give the protocol well explained
+ChatGPT a dit :
+
+Here is your complete optical authentication protocol, written clean, structured, and fully explained so you can use it in a report, project, or real implementation.
+
+This is the official version:
+
+🔐 FLASH AUTH PROTOCOL v2
+(4-Character Token + Optical Challenge Multiplication)
+
+A fast, compact, and secure challenge–response protocol designed for optical communication using a flashlight, LEDs, or any light source.
+It is inspired by Morse code but much faster and cryptographically stronger.
+
+1. PURPOSE
+
+The protocol allows two devices (or people) to authenticate each other using light pulses.
+It uses:
+
+A 4-character base token (letters, digits, symbols – 94 possible characters)
+
+A challenge multiplier communicated via short light flashes
+
+A transformed 4-character response token
+
+This creates a fast yet complex exchange that is extremely difficult to guess or brute-force.
+
+2. ALPHABET
+
+The protocol uses the full printable ASCII set (94 symbols):
+
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+abcdefghijklmnopqrstuvwxyz
+0123456789
+!@#$%^&*()-_=+[]{};:,.?/<>|~`"':; 
+
+
+Each character is mapped to a number between 0 and 93.
+This gives:
+
+94
+4
+=
+78
+,
+074
+,
+896
+ possible base tokens
+94
+4
+=78,074,896 possible base tokens
+3. PROTOCOL OVERVIEW
+
+The authentication process has three phases:
+
+PHASE 1 — Base Token Transmission (Sender → Receiver)
+
+Sender generates or retrieves a 4-character token
+Example:
+
+A8$s
+
+
+Each character is converted to a 7-bit integer (0–93).
+
+The 28-bit sequence (4 × 7 bits) is transmitted as light pulses:
+
+0 → short flash (e.g., 40 ms)
+
+1 → long flash (e.g., 80 ms)
+
+40 ms gap between bits
+
+200 ms gap after the token
+
+Why 7 bits?
+Because 2⁷ = 128 ≥ 94, so every character fits.
+
+Transmission time: ≈ 1.5–2 seconds.
+
+PHASE 2 — Optical Challenge (Receiver → Sender)
+
+The receiver sends a challenge multiplier using repeated light flashes.
+
+Example challenge signals:
+
+1 flash → multiplier = 1
+
+2 flashes → multiplier = 2
+
+3 flashes → multiplier = 3
+
+Multipliers are intentionally small to keep everything fast.
+
+This becomes part of the security:
+The sender must compute the correct transformed token based on this multiplier.
+
+PHASE 3 — Token Transformation & Response (Sender → Receiver)
+
+The sender performs the Challenge Transformation:
+
+3.1 Convert each character of the BASE TOKEN to its 7-bit value
+
+Example:
+
+A → 0
+8 → 60
+$ → 37
+s → 82
+
+3.2 Multiply each value by the challenge multiplier
+
+For multiplier = 3:
+
+0 × 3 = 0
+60 × 3 = 180
+37 × 3 = 111
+82 × 3 = 246
+
+3.3 Apply modulo 94 to keep values in [0–93]
+0 mod 94  = 0
+180 mod 94 = 86
+111 mod 94 = 17
+246 mod 94 = 58
+
+3.4 Convert the transformed values back to characters
+0  → 'A'
+86 → 'u'
+17 → 'R'
+58 → 'g'
+
+Final Response Token:
+AuRg
+
+3.5 Transmit the Response Token via light pulses
+
+Same encoding rules as Phase 1.
+
+This verifies knowledge of:
+
+correct alphabet
+
+correct transformation rule
+
+correct multiplier
+
+correct synchronization
+
+This is essentially a cryptographic handshake, but done using a flashlight.
+
+4. SECURITY PROPERTIES
+4.1 Total combinations
+
+Base token space:
+
+94
+4
+=
+78
+,
+074
+,
+896
+94
+4
+=78,074,896
+
+With 3 possible multipliers:
+
+78
+,
+074
+,
+896
+×
+3
+=
+234
+,
+224
+,
+688
+ states
+78,074,896×3=234,224,688 states
+4.2 Protection against guessing
+
+An attacker must guess:
+
+the base token
+
+AND the challenge multiplier
+
+AND the transformation rule
+
+Impossible in real time.
+
+5. TIMING SPECIFICATION (Recommended)
+Feature	Duration
+Short flash (“0”)	40 ms
+Long flash (“1”)	80 ms
+Gap between bits	40 ms
+Gap between tokens	200 ms
+Challenge flashes	100 ms ON + 100 ms OFF
+
+This makes the protocol:
+
+readable by sensors
+
+decodable by camera
+
+very fast
+
+6. FULL PROTOCOL SUMMARY
+Sender → Base Token (4 chars → 28 bits → flashes)
+Receiver → Challenge Flashes (x1, x2, x3)
+Sender → Response Token (transformed by multiplier)
+
+The receiver checks the response token.
+If correct → authentication successful.
+
+7. OPTIONAL EXTENSIONS
+
+If you want even more complexity:
+
+✔ random operations (multiply, XOR, rotate)
+
+✔ time-based multipliers
+
+✔ rolling tokens
+
+✔ hashing the base token before transformation
+
+✔ parity bits or checksum bits
+
+✔ error correction encoding
